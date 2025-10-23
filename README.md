@@ -4,7 +4,7 @@ Benchmark end-to-end Snowflake performance and credit consumption for a cybersec
 
 ## Overview
 - Provision isolated Snowflake objects per run (database, schema, warehouse, stage).
-- Generate and load a configurable dataset size (≥10 GB) into a bronze table.
+- Generate and load a configurable dataset size (≥1 GB) into a bronze table.
 - Build silver and gold layers using Dynamic Tables.
 - Execute concurrent analytical queries on the gold layer.
 - Record performance and credit consumption to a CSV after every run.
