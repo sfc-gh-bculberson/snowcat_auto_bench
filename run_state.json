@@ -1,0 +1,65 @@
+{
+  "bad_actor_table": "sc_bench_20251023171713_DB.BENCH.bad_actors_15m",
+  "bronze_table": "sc_bench_20251023171713_DB.BENCH.bronze_events",
+  "config": {
+    "auto_resume": true,
+    "auto_suspend_seconds": 60,
+    "bad_actor_bytes_multiplier": 50.0,
+    "bad_actor_dynamic_table_name": "bad_actors_15m",
+    "bad_actor_lookback_minutes": 15,
+    "bad_actor_recent_minutes": 10,
+    "bad_actor_src_ip": "203.0.113.66",
+    "bad_actor_user": "svc_exfil",
+    "bad_actor_zscore_threshold": 3.0,
+    "bronze_table_name": "bronze_events",
+    "concurrency": 16,
+    "continuous_batch_rows": 10000,
+    "continuous_inject_bad_every_n": 3,
+    "continuous_interval_seconds": 30,
+    "continuous_load_enabled": false,
+    "estimated_bytes_per_row": 512,
+    "gold_dynamic_table_name": "gold_events_hourly",
+    "load_warehouse_size": "XSMALL",
+    "queries": [
+      "SELECT event_hour, event_type, COUNT(*) as cnt FROM {db}.{schema}.{gold} WHERE event_hour >= DATEADD('hour', -6, CURRENT_TIMESTAMP()) GROUP BY 1,2 ORDER BY 1 DESC LIMIT 100",
+      "SELECT src_ip, SUM(bytes_in) AS total_in, SUM(bytes_out) AS total_out FROM {db}.{schema}.{gold} WHERE event_hour >= DATEADD('hour', -6, CURRENT_TIMESTAMP()) GROUP BY 1 ORDER BY total_out DESC LIMIT 100",
+      "SELECT user_name, SUM(bytes_in + bytes_out) AS total_bytes FROM {db}.{schema}.{gold} WHERE event_hour >= DATEADD('hour', -6, CURRENT_TIMESTAMP()) GROUP BY 1 ORDER BY total_bytes DESC LIMIT 100"
+    ],
+    "queries_continuous_cycles": 0,
+    "queries_continuous_enabled": false,
+    "queries_continuous_interval_seconds": 30,
+    "query_iterations_per_worker": 5,
+    "run_name_prefix": "sc_bench",
+    "scaling_policy": "ECONOMY",
+    "silver_dynamic_table_name": "silver_events",
+    "target_data_gb": 1,
+    "time_window_hours": 12,
+    "warehouse_max_cluster_count": 1,
+    "warehouse_min_cluster_count": 1,
+    "warehouse_size": "XSMALL"
+  },
+  "database": "sc_bench_20251023171713_DB",
+  "dynamic_refresh": {
+    "bad_refresh_s": 1.6894071249989793,
+    "gold_refresh_s": 1.203726416999416,
+    "silver_refresh_s": 0.9239999999990687
+  },
+  "gold_table": "sc_bench_20251023171713_DB.BENCH.gold_events_hourly",
+  "load": {
+    "load_time_s": 23.473671042003843,
+    "rowcount": 2101346
+  },
+  "query_metrics": {
+    "avg_latency_ms": 806.122,
+    "credits_used": 0.004,
+    "p95_latency_ms": 1413.544,
+    "total_queries": 240,
+    "total_time_s": 15.1322140830016
+  },
+  "run_id": "sc_bench_20251023171713",
+  "schema": "BENCH",
+  "silver_table": "sc_bench_20251023171713_DB.BENCH.silver_events",
+  "stage": "sc_bench_20251023171713_STAGE",
+  "started_at": "2025-10-23T17:17:16.218145Z",
+  "warehouse": "sc_bench_20251023171713_WH"
+}

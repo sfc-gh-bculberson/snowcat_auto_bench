@@ -1,0 +1,56 @@
+run_name_prefix: sc_bench
+# Target bronze data size in GB
+target_data_gb: 1
+# Estimated storage bytes per row (adjust to tune rowcount)
+estimated_bytes_per_row: 512
+
+# Warehouse configuration
+warehouse_size: XSMALL
+load_warehouse_size: XSMALL
+warehouse_min_cluster_count: 1
+warehouse_max_cluster_count: 1
+auto_suspend_seconds: 60
+auto_resume: true
+scaling_policy: ECONOMY
+
+# Concurrency and query settings
+concurrency: 16
+query_iterations_per_worker: 5
+
+# Object names (base names; run_id suffix appended automatically)
+bronze_table_name: bronze_events
+silver_dynamic_table_name: silver_events
+gold_dynamic_table_name: gold_events_hourly
+bad_actor_dynamic_table_name: bad_actors_15m
+
+# Data generation/time window
+time_window_hours: 12
+
+# Bad actor detection
+bad_actor_lookback_minutes: 15
+bad_actor_zscore_threshold: 3.0
+
+# Bad actor injection (in data generation)
+# These are optional; defaults produce a clear detectable pattern
+bad_actor_src_ip: 203.0.113.66
+bad_actor_user: svc_exfil
+bad_actor_bytes_multiplier: 50.0
+bad_actor_recent_minutes: 10
+
+# Continuous loading options
+continuous_load_enabled: false
+continuous_interval_seconds: 30
+continuous_batch_rows: 10000
+continuous_inject_bad_every_n: 3
+
+# Query runner continuous mode
+queries_continuous_enabled: false
+queries_continuous_interval_seconds: 30
+queries_continuous_cycles: 0 # 0 for infinite
+
+# Query templates executed against the gold layer
+# Placeholders are populated from run_state (database, schema, gold table)
+queries:
+  - "SELECT event_hour, event_type, COUNT(*) as cnt FROM {db}.{schema}.{gold} WHERE event_hour >= DATEADD('hour', -6, CURRENT_TIMESTAMP()) GROUP BY 1,2 ORDER BY 1 DESC LIMIT 100"
+  - "SELECT src_ip, SUM(bytes_in) AS total_in, SUM(bytes_out) AS total_out FROM {db}.{schema}.{gold} WHERE event_hour >= DATEADD('hour', -6, CURRENT_TIMESTAMP()) GROUP BY 1 ORDER BY total_out DESC LIMIT 100"
+  - "SELECT user_name, SUM(bytes_in + bytes_out) AS total_bytes FROM {db}.{schema}.{gold} WHERE event_hour >= DATEADD('hour', -6, CURRENT_TIMESTAMP()) GROUP BY 1 ORDER BY total_bytes DESC LIMIT 100"
